@@ -1,0 +1,442 @@
+# Free live Sports Streamer (GitHub Pages)
+
+This repository contains a lightweight dark-neon themed live sports streaming site that reads a JSON file (`/data/matches.json`) and automatically displays Cricket, Football and Live categories. Click a match to open a universal player supporting M3U8, TS, MP4 and MPEG-DASH (MPD).
+
+---
+
+## File structure
+```
+/index.html
+/cricket.html
+/football.html
+/live.html
+/player.html
+/style.css
+/script.js
+/data/matches.json
+/README.md
+```
+
+---
+
+## index.html
+```html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dark Neon Sports - Home</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/script.js"></script>
+</head>
+<body class="bg">
+  <header class="nav">
+    <div class="brand">Dark<span class="accent">Neon</span> Sports</div>
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/cricket.html">Cricket</a>
+      <a href="/football.html">Football</a>
+      <a href="/live.html">Live</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>লাইভ স্পোর্টস স্ট্রিমিং</h1>
+      <p class="muted">Cricket • Football • Live — সবগুলো ম্যাচ এখানে। JSON আপডেট করলেই সাইট আপডেট হবে।</p>
+    </section>
+
+    <section class="cards" id="matches-list">
+      <!-- JS will populate -> categories + match cards -->
+    </section>
+  </main>
+
+  <footer class="footer">© DarkNeon Sports — GitHub Pages friendly</footer>
+</body>
+</html>
+```
+
+---
+
+## cricket.html  (same layout; filters to cricket)
+```html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cricket — Dark Neon Sports</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/script.js"></script>
+</head>
+<body class="bg">
+  <header class="nav">
+    <div class="brand">Dark<span class="accent">Neon</span> Sports</div>
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/cricket.html" class="active">Cricket</a>
+      <a href="/football.html">Football</a>
+      <a href="/live.html">Live</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Cricket Matches</h1>
+      <p class="muted">শুধু ক্রিকেটের লিস্ট দেখাবে।</p>
+    </section>
+
+    <section class="cards" id="matches-list" data-filter="cricket"></section>
+  </main>
+
+  <footer class="footer">© DarkNeon Sports</footer>
+</body>
+</html>
+```
+
+---
+
+## football.html
+```html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Football — Dark Neon Sports</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/script.js"></script>
+</head>
+<body class="bg">
+  <header class="nav">
+    <div class="brand">Dark<span class="accent">Neon</span> Sports</div>
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/cricket.html">Cricket</a>
+      <a href="/football.html" class="active">Football</a>
+      <a href="/live.html">Live</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Football Matches</h1>
+      <p class="muted">শুধু ফুটবল লিস্ট দেখাবে।</p>
+    </section>
+
+    <section class="cards" id="matches-list" data-filter="football"></section>
+  </main>
+
+  <footer class="footer">© DarkNeon Sports</footer>
+</body>
+</html>
+```
+
+---
+
+## live.html
+```html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Live — Dark Neon Sports</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/script.js"></script>
+</head>
+<body class="bg">
+  <header class="nav">
+    <div class="brand">Dark<span class="accent">Neon</span> Sports</div>
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/cricket.html">Cricket</a>
+      <a href="/football.html">Football</a>
+      <a href="/live.html" class="active">Live</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Live Matches</h1>
+      <p class="muted">শুধু বর্তমানে লাইভ থাকা ম্যাচগুলো।</p>
+    </section>
+
+    <section class="cards" id="matches-list" data-filter="live"></section>
+  </main>
+
+  <footer class="footer">© DarkNeon Sports</footer>
+</body>
+</html>
+```
+
+---
+
+## player.html
+```html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Player — Dark Neon Sports</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dashjs/dist/dash.all.min.js"></script>
+  <script defer src="/script.js"></script>
+</head>
+<body class="bg player-page">
+  <header class="nav">
+    <div class="brand">Dark<span class="accent">Neon</span> Sports</div>
+    <nav>
+      <a href="/index.html">Home</a>
+      <a href="/cricket.html">Cricket</a>
+      <a href="/football.html">Football</a>
+      <a href="/live.html">Live</a>
+    </nav>
+  </header>
+
+  <main class="container player-wrap">
+    <div id="player-meta" class="meta neon-card">
+      <h2 id="match-title">Loading…</h2>
+      <p id="match-series" class="muted"></p>
+      <p id="match-time" class="muted"></p>
+    </div>
+
+    <div class="video-card neon-card">
+      <video id="player" controls playsinline style="width:100%;height:100%;max-height:64vh;border-radius:8px;background:#000"></video>
+    </div>
+  </main>
+
+  <footer class="footer">© DarkNeon Sports</footer>
+</body>
+</html>
+```
+
+---
+
+## style.css
+```css
+:root{
+  --bg:#07060a;
+  --card:#0f0e14;
+  --accent:#00ffe1; /* neon cyan */
+  --accent2:#ff3bff; /* neon magenta */
+  --muted:#9aa0a6;
+}
+*{box-sizing:border-box}
+body.bg{font-family:Inter,system-ui,Segoe UI,Roboto,'SolaimanLipi',sans-serif;background:linear-gradient(180deg,#040306 0%,#0b0810 100%);color:#e6eef3;margin:0;}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:transparent;position:sticky;top:0;z-index:20}
+.brand{font-weight:700;font-size:20px}
+.brand .accent{color:var(--accent)}
+.nav nav a{color:var(--muted);margin-left:14px;text-decoration:none;padding:8px 12px;border-radius:8px}
+.nav nav a.active, .nav nav a:hover{background:linear-gradient(90deg,rgba(0,255,225,0.06),rgba(255,59,255,0.04));color:#fff}
+.container{max-width:1100px;margin:28px auto;padding:0 16px}
+.hero h1{font-size:28px;margin:0 0 6px}
+.hero .muted{color:var(--muted);margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:18px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.03);position:relative;overflow:hidden}
+.neon-border{box-shadow:0 0 20px rgba(0,255,225,0.06)}
+.match-title{font-weight:600;font-size:16px;margin-bottom:6px}
+.meta .muted{color:var(--muted)}
+.watch-btn{display:inline-block;margin-top:10px;padding:8px 12px;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#03040a;text-decoration:none;font-weight:700}
+.footer{margin:40px 0;text-align:center;color:var(--muted)}
+.neon-card{background:linear-gradient(135deg,rgba(255,255,255,0.02),rgba(0,0,0,0.05));padding:12px;border-radius:10px;border:1px solid rgba(0,255,225,0.06)}
+.player-wrap{display:flex;flex-direction:column;gap:18px}
+.video-card{height:auto}
+/* small responsive tweaks */
+@media(max-width:520px){.hero h1{font-size:20px}.nav nav a{padding:6px 8px}}
+```
+
+---
+
+## script.js
+```javascript
+// script.js — handles fetching matches.json and rendering pages + player initialization
+const repoJsonPath = '/data/matches.json'; // when deployed to GitHub Pages keep same repo root
+
+async function loadMatches(){
+  try{
+    const res = await fetch(repoJsonPath + '?_=' + Date.now());
+    if(!res.ok) throw new Error('Failed to load matches.json');
+    const data = await res.json();
+    return data.matches || [];
+  }catch(err){
+    console.error(err);
+    return [];
+  }
+}
+
+function formatTime(t){
+  return t || 'Time not set';
+}
+
+function createCard(match){
+  const div = document.createElement('div');
+  div.className = 'card neon-border';
+  div.innerHTML = `
+    <div class="match-title">${escapeHtml(match.title)}</div>
+    <div class="muted">${escapeHtml(match.series || '')}</div>
+    <div class="muted">${formatTime(match.time)}</div>
+    <a class="watch-btn" href="/player.html?id=${encodeURIComponent(match.id)}&url=${encodeURIComponent(match.stream)}">WATCH</a>
+  `;
+  return div;
+}
+
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+
+async function renderList(filter){
+  const container = document.getElementById('matches-list');
+  if(!container) return;
+  container.innerHTML = '';
+  const matches = await loadMatches();
+
+  let list = matches;
+  if(filter){
+    if(filter === 'live') list = matches.filter(m => (m.status||'').toLowerCase()==='live');
+    else list = matches.filter(m => (m.type||'').toLowerCase() === filter.toLowerCase());
+  }
+
+  if(list.length===0){
+    container.innerHTML = '<div class="card"><div class="muted">কোনো ম্যাচ পাওয়া যায়নি।</div></div>';
+    return;
+  }
+
+  for(const m of list){
+    container.appendChild(createCard(m));
+  }
+}
+
+// Player initializer: called on player.html
+async function initPlayerFromQuery(){
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  const url = params.get('url');
+  const titleEl = document.getElementById('match-title');
+  const seriesEl = document.getElementById('match-series');
+  const timeEl = document.getElementById('match-time');
+  const video = document.getElementById('player');
+
+  // If id provided, try to resolve metadata from matches.json
+  if(id){
+    const matches = await loadMatches();
+    const m = matches.find(x=>x.id===id) || matches.find(x=>x.stream===url);
+    if(m){
+      titleEl.textContent = m.title || 'Unknown Title';
+      seriesEl.textContent = m.series || '';
+      timeEl.textContent = m.time || '';
+    }
+  }
+
+  // If direct url provided, use it. Support m3u8, mpd, mp4, ts
+  if(!url){
+    titleEl.textContent = 'No stream URL provided.';
+    return;
+  }
+
+  const src = url;
+  if(src.includes('.m3u8') || src.indexOf('m3u8')!==-1){
+    if(window.Hls && Hls.isSupported()){
+      const hls = new Hls();
+      hls.loadSource(src);
+      hls.attachMedia(video);
+    } else {
+      video.src = src;
+    }
+  } else if(src.endsWith('.mpd')){
+    if(window.dashjs){
+      const player = dashjs.MediaPlayer().create();
+      player.initialize(video, src, true);
+    } else {
+      video.src = src;
+    }
+  } else {
+    // mp4, ts or other direct file
+    video.src = src;
+  }
+}
+
+// Auto-run when page has element matches-list
+window.addEventListener('DOMContentLoaded', async ()=>{
+  const listEl = document.getElementById('matches-list');
+  if(listEl){
+    const filter = listEl.dataset.filter || null;
+    await renderList(filter);
+  }
+
+  // if on player page
+  if(document.getElementById('player')){
+    await initPlayerFromQuery();
+  }
+});
+```
+
+---
+
+## data/matches.json (demo)
+```json
+{
+  "matches": [
+    {
+      "id": "cric1",
+      "title": "Bangladesh vs India",
+      "series": "Asia Cup 2025",
+      "time": "2025-12-15 19:30",
+      "type": "cricket",
+      "status": "live",
+      "stream": "https://example.com/live1.m3u8"
+    },
+    {
+      "id": "foot1",
+      "title": "Real Madrid vs Barcelona",
+      "series": "La Liga",
+      "time": "2025-12-16 00:30",
+      "type": "football",
+      "status": "upcoming",
+      "stream": "https://example.com/stream2.mpd"
+    },
+    {
+      "id": "live1",
+      "title": "Local Friendly (Live)",
+      "series": "Local Cup",
+      "time": "2025-12-10 21:00",
+      "type": "football",
+      "status": "live",
+      "stream": "https://example.com/video.mp4"
+    }
+  ]
+}
+```
+
+---
+
+## README.md
+```md
+# Dark Neon Sports — GitHub Pages
+
+## Quick deploy
+1. Create a new GitHub repo named `yourname.github.io` (or any repo and use Pages from branch).
+2. Upload all files keeping the structure exactly as above.
+3. Go to repo Settings → Pages → Choose branch `main` and folder `/` to publish.
+4. Open `https://<your-username>.github.io/` to view.
+
+## How to update matches
+- Edit `/data/matches.json` on GitHub (web editor) and commit. The site will fetch the JSON and show updates automatically.
+- Example object fields per match: `id`, `title`, `series`, `time`, `type` (cricket|football), `status` (live|upcoming), `stream` (direct URL)
+
+## Notes & CORS
+- If your stream URL is hosted on a server that blocks cross-origin requests (CORS), players may fail to load. Use a CORS-enabled host or a proxy that sets `Access-Control-Allow-Origin: *`.
+- For long-term production use consider proper hosting for stream segments (CDN) and legal/licensing checks.
+
+## Customize
+- Change neon colors in `:root` of `style.css`.
+- Replace placeholder stream URLs in `data/matches.json` with your real links.
+```
+
+---
+
+Enjoy! Open the preview of this code and let me know if you want me to: 
+- convert this into a ready GitHub repository (I can generate the repo files),
+- add an admin UI (simple form) to edit `matches.json` from the browser, or
+- make a Blogger-compatible single-page version.
